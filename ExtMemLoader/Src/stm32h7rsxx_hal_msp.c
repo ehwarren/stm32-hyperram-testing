@@ -158,7 +158,7 @@ void HAL_XSPI_MspInit(XSPI_HandleTypeDef* hxspi)
     PN4     ------> XSPIM_P2_IO2
     PN5     ------> XSPIM_P2_IO3
     */
-    GPIO_InitStruct.Pin = GPIO_PIN_3|GPIO_PIN_0|GPIO_PIN_11|GPIO_PIN_10
+    GPIO_InitStruct.Pin = GPIO_PIN_1|GPIO_PIN_3|GPIO_PIN_0|GPIO_PIN_11|GPIO_PIN_10
                           |GPIO_PIN_9|GPIO_PIN_2|GPIO_PIN_6|GPIO_PIN_8
                           |GPIO_PIN_4|GPIO_PIN_5;
     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
