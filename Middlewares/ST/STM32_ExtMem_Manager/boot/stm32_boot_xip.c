@@ -61,8 +61,19 @@ BOOTStatus_TypeDef BOOT_Application(void)
 {
   BOOTStatus_TypeDef retr;
 
+
   /* Mount the memory */
   retr = MapMemory();
+
+  uint32_t *hyperram_mem_mapped = (uint32_t *)(uintptr_t)(0x90000000);
+  *hyperram_mem_mapped          = 0xDEADBEEF;
+  // HAL_Delay(10);
+
+  if (*hyperram_mem_mapped != 0xDEADBEEF)
+  {
+      return BOOT_OK;
+  }
+
   if (BOOT_OK == retr)
   {
     /* Jump on the application */

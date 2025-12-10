@@ -85,6 +85,7 @@ void NMI_Handler(void)
   */
 void HardFault_Handler(void)
 {
+	HAL_GPIO_WritePin(GPIOM, LED1_Pin|LED2_Pin, GPIO_PIN_SET);
   /* USER CODE BEGIN HardFault_IRQn 0 */
 
   /* USER CODE END HardFault_IRQn 0 */

@@ -38,7 +38,7 @@ ENTRY(Reset_Handler)
 /* Highest address of the user mode stack */
 _estack = ORIGIN(DTCM) + LENGTH(DTCM); /* end of "DTCM" Ram type memory */
 
-_Min_Heap_Size = 0x200; /* required amount of heap */
+_Min_Heap_Size = 0x8000; /* required amount of heap */
 _Min_Stack_Size = 0x400; /* required amount of stack */
 
 __FLASH_BEGIN  = 0x70000000;
@@ -48,8 +48,8 @@ __EXTRAM_SIZE  = 0x02000000;
 
 
 __RAM_BEGIN    = 0x24000000;
-__RAM_SIZE     = 0x71C00;
-__RAM_NONCACHEABLEBUFFER_SIZE = 0x400;
+__RAM_SIZE     = 0x60000;
+__RAM_NONCACHEABLEBUFFER_SIZE = 0x4000;
 
 /* Memories definition */
 MEMORY
@@ -182,10 +182,10 @@ SECTIONS
     __bss_end__ = _ebss;
   } >RAM
 
-  RW_NONCACHEABLE (NOLOAD):
+  .dma_ram (NOLOAD):
   {
     __NONCACHEABLEBUFFER_BEGIN = .;/* create symbol for start of section */
-    KEEP(*(noncacheable_buffer))
+    KEEP(*(.dma_ram))
     __NONCACHEABLEBUFFER_END = .;  /* create symbol for start of section */
   } > RAM_NONCACHEABLEBUFFER
 
@@ -207,6 +207,14 @@ SECTIONS
     libm.a ( * )
     libgcc.a ( * )
   }
+  
+  .EXTRAM_DATA (NOLOAD) :
+  {
+    . = ALIGN(32);
+    *(.extram_data)
+    *(.extram_bss)
+    . = ALIGN(32);
+  } > EXTRAM
 
   .ARM.attributes 0 : { *(.ARM.attributes) }
 }
