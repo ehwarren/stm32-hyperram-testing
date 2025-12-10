@@ -19,6 +19,7 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "extmem_manager.h"
+#include "w956d8.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
@@ -142,10 +143,17 @@ void SystemClock_Config(void)
 
   /** Configure the main internal regulator output voltage
   */
-  if (HAL_PWREx_ControlVoltageScaling(PWR_REGULATOR_VOLTAGE_SCALE1) != HAL_OK)
+  if (HAL_PWREx_ControlVoltageScaling(PWR_REGULATOR_VOLTAGE_SCALE0) != HAL_OK)
   {
     Error_Handler();
   }
+
+    // Configure LSE drive capability and enable backup domain access
+  HAL_PWR_EnableBkUpAccess();
+  __HAL_RCC_LSEDRIVE_CONFIG(RCC_LSEDRIVE_LOW);
+
+  // Enable backup regulator (required for backup SRAM retention)
+  HAL_PWREx_EnableBkUpReg();
 
   /** Initializes the RCC Oscillators according to the specified parameters
   * in the RCC_OscInitTypeDef structure.
@@ -182,16 +190,16 @@ void SystemClock_Config(void)
 
   /** Initializes the CPU, AHB and APB buses clocks
   */
-  RCC_ClkInitStruct.ClockType = RCC_CLOCKTYPE_HCLK|RCC_CLOCKTYPE_SYSCLK
-                              |RCC_CLOCKTYPE_PCLK1|RCC_CLOCKTYPE_PCLK2
-                              |RCC_CLOCKTYPE_PCLK4|RCC_CLOCKTYPE_PCLK5;
-  RCC_ClkInitStruct.SYSCLKSource = RCC_SYSCLKSOURCE_PLLCLK;
-  RCC_ClkInitStruct.SYSCLKDivider = RCC_SYSCLK_DIV1;
-  RCC_ClkInitStruct.AHBCLKDivider = RCC_HCLK_DIV2;
-  RCC_ClkInitStruct.APB1CLKDivider = RCC_APB1_DIV2;
-  RCC_ClkInitStruct.APB2CLKDivider = RCC_APB2_DIV2;
-  RCC_ClkInitStruct.APB4CLKDivider = RCC_APB4_DIV2;
-  RCC_ClkInitStruct.APB5CLKDivider = RCC_APB5_DIV2;
+  // Configure system and bus clocks
+  RCC_ClkInitStruct.ClockType = RCC_CLOCKTYPE_HCLK | RCC_CLOCKTYPE_SYSCLK | RCC_CLOCKTYPE_PCLK1 |
+                                RCC_CLOCKTYPE_PCLK2 | RCC_CLOCKTYPE_PCLK4 | RCC_CLOCKTYPE_PCLK5;
+  RCC_ClkInitStruct.SYSCLKSource   = RCC_SYSCLKSOURCE_PLLCLK;
+  RCC_ClkInitStruct.SYSCLKDivider  = RCC_SYSCLK_DIV1; // 592 MHz
+  RCC_ClkInitStruct.AHBCLKDivider  = RCC_HCLK_DIV2;   // 296 MHz
+  RCC_ClkInitStruct.APB1CLKDivider = RCC_APB1_DIV2;   // 148 MHz
+  RCC_ClkInitStruct.APB2CLKDivider = RCC_APB2_DIV2;   // 148 MHz
+  RCC_ClkInitStruct.APB4CLKDivider = RCC_APB4_DIV2;   // 148 MHz
+  RCC_ClkInitStruct.APB5CLKDivider = RCC_APB5_DIV2;   // 148 MHz
 
   if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_7) != HAL_OK)
   {
@@ -239,30 +247,30 @@ static void MX_XSPI1_Init(void)
   /* USER CODE END XSPI1_Init 1 */
   /* XSPI1 parameter configuration*/
   hxspi1.Instance = XSPI1;
-  hxspi1.Init.FifoThresholdByte = 1;
-  hxspi1.Init.MemoryMode = HAL_XSPI_SINGLE_MEM;
-  hxspi1.Init.MemoryType = HAL_XSPI_MEMTYPE_APMEM_16BITS;
-  hxspi1.Init.MemorySize = HAL_XSPI_SIZE_256MB;
-  hxspi1.Init.ChipSelectHighTimeCycle = 12;
-  hxspi1.Init.FreeRunningClock = HAL_XSPI_FREERUNCLK_DISABLE;
-  hxspi1.Init.ClockMode = HAL_XSPI_CLOCK_MODE_0;
-  hxspi1.Init.WrapSize = HAL_XSPI_WRAP_64_BYTES;
-  hxspi1.Init.ClockPrescaler = 0;
-  hxspi1.Init.SampleShifting = HAL_XSPI_SAMPLE_SHIFT_NONE;
-  hxspi1.Init.ChipSelectBoundary = HAL_XSPI_BONDARYOF_8KB;
-  hxspi1.Init.MaxTran = 0;
-  hxspi1.Init.Refresh = 800;
-  hxspi1.Init.MemorySelect = HAL_XSPI_CSSEL_NCS1;
+  hxspi1.Init.FifoThresholdByte       = 1;
+  hxspi1.Init.MemoryMode              = HAL_XSPI_SINGLE_MEM;
+  hxspi1.Init.MemoryType              = HAL_XSPI_MEMTYPE_MACRONIX;
+  hxspi1.Init.MemorySize              = HAL_XSPI_SIZE_256MB;
+  hxspi1.Init.ChipSelectHighTimeCycle = 2;
+  hxspi1.Init.FreeRunningClock        = HAL_XSPI_FREERUNCLK_DISABLE;
+  hxspi1.Init.ClockMode               = HAL_XSPI_CLOCK_MODE_0;
+  hxspi1.Init.WrapSize                = HAL_XSPI_WRAP_NOT_SUPPORTED;
+  hxspi1.Init.ClockPrescaler          = 0;
+  hxspi1.Init.SampleShifting          = HAL_XSPI_SAMPLE_SHIFT_NONE;
+  hxspi1.Init.DelayHoldQuarterCycle   = HAL_XSPI_DHQC_ENABLE;
+  hxspi1.Init.ChipSelectBoundary      = HAL_XSPI_BONDARYOF_NONE;
+  hxspi1.Init.MaxTran                 = 0;
+  hxspi1.Init.Refresh                 = 0;
+  hxspi1.Init.MemorySelect            = HAL_XSPI_CSSEL_NCS1;
   if (HAL_XSPI_Init(&hxspi1) != HAL_OK)
   {
-    Error_Handler();
+      Error_Handler();
   }
-  sXspiManagerCfg.nCSOverride = HAL_XSPI_CSSEL_OVR_DISABLED;
-  sXspiManagerCfg.IOPort = HAL_XSPIM_IOPORT_1;
-  sXspiManagerCfg.Req2AckTime = 2;
+  sXspiManagerCfg.nCSOverride = HAL_XSPI_CSSEL_OVR_NCS1;
+  sXspiManagerCfg.IOPort      = HAL_XSPIM_IOPORT_1;
   if (HAL_XSPIM_Config(&hxspi1, &sXspiManagerCfg, HAL_XSPI_TIMEOUT_DEFAULT_VALUE) != HAL_OK)
   {
-    Error_Handler();
+      Error_Handler();
   }
   /* USER CODE BEGIN XSPI1_Init 2 */
 
@@ -289,25 +297,28 @@ static void MX_XSPI2_Init(void)
   /* USER CODE END XSPI2_Init 1 */
   /* XSPI2 parameter configuration*/
   hxspi2.Instance = XSPI2;
-  hxspi2.Init.FifoThresholdByte = 4;
-  hxspi2.Init.MemoryMode = HAL_XSPI_SINGLE_MEM;
-  hxspi2.Init.MemoryType = HAL_XSPI_MEMTYPE_MACRONIX;
-  hxspi2.Init.MemorySize = HAL_XSPI_SIZE_128MB;
+  hxspi2.Init.FifoThresholdByte       = 1;
+  hxspi2.Init.MemoryMode              = HAL_XSPI_SINGLE_MEM;
+  hxspi2.Init.MemoryType              = HAL_XSPI_MEMTYPE_HYPERBUS;
+  hxspi2.Init.MemorySize              = HAL_XSPI_SIZE_64MB;
   hxspi2.Init.ChipSelectHighTimeCycle = 2;
-  hxspi2.Init.FreeRunningClock = HAL_XSPI_FREERUNCLK_DISABLE;
-  hxspi2.Init.ClockMode = HAL_XSPI_CLOCK_MODE_0;
-  hxspi2.Init.WrapSize = HAL_XSPI_WRAP_NOT_SUPPORTED;
-  hxspi2.Init.ClockPrescaler = 0;
-  hxspi2.Init.SampleShifting = HAL_XSPI_SAMPLE_SHIFT_NONE;
-  hxspi2.Init.ChipSelectBoundary = HAL_XSPI_BONDARYOF_NONE;
-  hxspi2.Init.MaxTran = 0;
-  hxspi2.Init.Refresh = 0;
-  hxspi2.Init.MemorySelect = HAL_XSPI_CSSEL_NCS1;
+  hxspi2.Init.FreeRunningClock        = HAL_XSPI_FREERUNCLK_DISABLE;
+  hxspi2.Init.ClockMode               = HAL_XSPI_CLOCK_MODE_0;
+  hxspi2.Init.WrapSize                = HAL_XSPI_WRAP_32_BYTES;
+  hxspi2.Init.ClockPrescaler          = 0;
+  hxspi2.Init.SampleShifting          = HAL_XSPI_SAMPLE_SHIFT_NONE;
+  hxspi2.Init.DelayHoldQuarterCycle   = HAL_XSPI_DHQC_ENABLE;
+  hxspi2.Init.ChipSelectBoundary      = HAL_XSPI_BONDARYOF_NONE;
+
+  hxspi2.Init.MaxTran                 = 0;
+  hxspi2.Init.Refresh = 800;
+  hxspi2.Init.MemorySelect = HAL_XSPI_CSSEL_NCS1; 
+  
   if (HAL_XSPI_Init(&hxspi2) != HAL_OK)
   {
     Error_Handler();
   }
-  sXspiManagerCfg.nCSOverride = HAL_XSPI_CSSEL_OVR_DISABLED;
+  sXspiManagerCfg.nCSOverride = HAL_XSPI_CSSEL_OVR_NCS1;
   sXspiManagerCfg.IOPort = HAL_XSPIM_IOPORT_2;
   sXspiManagerCfg.Req2AckTime = 1;
   if (HAL_XSPIM_Config(&hxspi2, &sXspiManagerCfg, HAL_XSPI_TIMEOUT_DEFAULT_VALUE) != HAL_OK)
@@ -315,6 +326,124 @@ static void MX_XSPI2_Init(void)
     Error_Handler();
   }
   /* USER CODE BEGIN XSPI2_Init 2 */
+
+  XSPI_HyperbusCfgTypeDef sHyperBusCfg    = {0};
+
+
+  // Configure HyperBus with fixed latency for initial register access
+  // (HyperRAM defaults to fixed latency after power-on reset)
+  sHyperBusCfg.RWRecoveryTimeCycle = 7;
+  sHyperBusCfg.AccessTimeCycle     = 7;
+  sHyperBusCfg.WriteZeroLatency    = HAL_XSPI_NO_LATENCY_ON_WRITE;
+  sHyperBusCfg.LatencyMode         = HAL_XSPI_FIXED_LATENCY;
+
+  if (HAL_XSPI_HyperbusCfg(&hxspi2, &sHyperBusCfg, HAL_XSPI_TIMEOUT_DEFAULT_VALUE) != HAL_OK)
+  {
+      return HAL_OK;
+  }
+
+  error_t status = -1;
+
+  // Initialize the W956D8 HyperRAM driver
+  status = w956d8_init(&hxspi2);
+  if (status != 0)
+  {
+      return status;
+  }
+
+  // Verify device ID - this is mandatory for production
+  status = w956d8_verify_device_id();
+  if (status != 0)
+  {
+      return status;
+  }
+
+  // Configure HyperRAM for variable latency and single-ended clock
+  status = w956d8_set_clock_type(W956D8_CLOCK_DIFFERENTIAL);
+  if (status != 0)
+  {
+      return status;
+  }
+
+  status = w956d8_set_fixed_latency(false);
+  if (status != 0)
+  {
+      return status;
+  }
+
+  status = w956d8_set_legacy_burst(false);
+  if (status != 0)
+  {
+      return status;
+  }
+
+  // Read back and validate configuration
+  w956d8_config_t config;
+  status = w956d8_get_config(&config);
+  if (status != 0)
+  {
+      return status;
+  }
+
+  // Verify the configuration was applied correctly
+  if (config.clock_type != W956D8_CLOCK_DIFFERENTIAL)
+  {
+      return -1;
+  }
+
+  if (config.fixed_latency_en != false)
+  {
+      return -1;
+  }
+
+  if (config.hybrid_burst_en != false)
+  {
+      return -1;
+  }
+
+
+  // Update XSPI peripheral to match HyperRAM configuration (variable latency mode)
+  sHyperBusCfg.RWRecoveryTimeCycle = 7;
+  sHyperBusCfg.AccessTimeCycle     = 7;
+  sHyperBusCfg.WriteZeroLatency    = HAL_XSPI_LATENCY_ON_WRITE;
+  sHyperBusCfg.LatencyMode         = HAL_XSPI_VARIABLE_LATENCY;
+
+  if (HAL_XSPI_HyperbusCfg(&hxspi2, &sHyperBusCfg, HAL_XSPI_TIMEOUT_DEFAULT_VALUE) != HAL_OK)
+  {
+	  return -1;
+  }
+
+  // Configure memory-mapped mode command
+  XSPI_HyperbusCmdTypeDef sCommand = {0};
+  sCommand.AddressSpace            = HAL_XSPI_MEMORY_ADDRESS_SPACE;
+  sCommand.AddressWidth            = HAL_XSPI_ADDRESS_32_BITS;
+  sCommand.Address                 = 0;
+  sCommand.DQSMode                 = HAL_XSPI_DQS_ENABLE;
+  sCommand.DataMode                = HAL_XSPI_DATA_8_LINES;
+  sCommand.DataLength              = 1;
+
+  if (HAL_XSPI_HyperbusCmd(&hxspi2, &sCommand, HAL_XSPI_TIMEOUT_DEFAULT_VALUE) != HAL_OK)
+  {
+	  return -1;
+  }
+
+  // Enable memory-mapped mode
+  XSPI_MemoryMappedTypeDef sMemMappedCfg = {0};
+  sMemMappedCfg.TimeOutActivation        = HAL_XSPI_TIMEOUT_COUNTER_ENABLE;
+  sMemMappedCfg.TimeoutPeriodClock       = 0x34;
+
+  if (HAL_XSPI_MemoryMapped(&hxspi2, &sMemMappedCfg) != HAL_OK)
+  {
+	  return -1;
+  }
+
+  // Data synchronization barrier after enabling memory-mapped mode
+  __DSB();
+
+  return 1;
+
+
+
 
   /* USER CODE END XSPI2_Init 2 */
 
@@ -392,8 +521,8 @@ static void MPU_Config(void)
   /** Initializes and configures the Region and the memory to be protected
   */
   MPU_InitStruct.Number = MPU_REGION_NUMBER1;
-  MPU_InitStruct.BaseAddress = 0x90000000;
-  MPU_InitStruct.Size = MPU_REGION_SIZE_32MB;
+  MPU_InitStruct.BaseAddress = 0x70000000;
+  MPU_InitStruct.Size = MPU_REGION_SIZE_8MB;
   MPU_InitStruct.SubRegionDisable = 0x0;
   MPU_InitStruct.TypeExtField = MPU_TEX_LEVEL0;
   MPU_InitStruct.AccessPermission = MPU_REGION_FULL_ACCESS;
@@ -406,8 +535,8 @@ static void MPU_Config(void)
   /** Initializes and configures the Region and the memory to be protected
   */
   MPU_InitStruct.Number = MPU_REGION_NUMBER2;
-  MPU_InitStruct.BaseAddress = 0x70000000;
-  MPU_InitStruct.Size = MPU_REGION_SIZE_128MB;
+  MPU_InitStruct.BaseAddress = 0x90000000;
+  MPU_InitStruct.Size = MPU_REGION_SIZE_32MB;
   MPU_InitStruct.TypeExtField = MPU_TEX_LEVEL0;
   MPU_InitStruct.AccessPermission = MPU_REGION_FULL_ACCESS;
   MPU_InitStruct.IsShareable = MPU_ACCESS_NOT_SHAREABLE;

@@ -242,7 +242,7 @@ void StartMemTest() {
             total_iterations += mt_ctx.task_iterations[i];
             total_errors += mt_ctx.task_errors[i];
         }
-        HAL_GPIO_WritePin(GPIOM, LED1_Pin, toggle_led ? GPIO_PIN_RESET : GPIO_PIN_SET);
+        HAL_GPIO_WritePin(GPIOA, GPIO_PIN_3, toggle_led ? GPIO_PIN_RESET : GPIO_PIN_SET);
         toggle_led = !toggle_led;
 
         mt_ctx.total_iteration = total_iterations;
@@ -262,7 +262,12 @@ void StartMemTest() {
             //         TEST_MESSAGE(msg);
             //     }
             // }
+        	while(true) {
+        		HAL_GPIO_WritePin(GPIOA, GPIO_PIN_3, toggle_led ? GPIO_PIN_RESET : GPIO_PIN_SET);
+        		toggle_led = !toggle_led;
+        		osDelay(50);
 
+        	}
             found_error = true;
         }
         else

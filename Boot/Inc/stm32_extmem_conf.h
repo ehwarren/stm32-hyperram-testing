@@ -83,9 +83,9 @@ enum {
   * @{
   */
 
-extern EXTMEM_DefinitionTypeDef extmem_list_config[2];
+extern EXTMEM_DefinitionTypeDef extmem_list_config[1];
 #if defined(EXTMEM_C)
-EXTMEM_DefinitionTypeDef extmem_list_config[2];
+EXTMEM_DefinitionTypeDef extmem_list_config[1];
 #endif /* EXTMEM_C */
 
 /**

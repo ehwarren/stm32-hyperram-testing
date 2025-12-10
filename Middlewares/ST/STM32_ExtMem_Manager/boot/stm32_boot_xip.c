@@ -65,7 +65,7 @@ BOOTStatus_TypeDef BOOT_Application(void)
   /* Mount the memory */
   retr = MapMemory();
 
-  uint32_t *hyperram_mem_mapped = (uint32_t *)(uintptr_t)(0x90000000);
+  uint32_t *hyperram_mem_mapped = (uint32_t *)(uintptr_t)(0x70000000);
   *hyperram_mem_mapped          = 0xDEADBEEF;
   // HAL_Delay(10);
 

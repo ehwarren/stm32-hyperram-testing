@@ -41,12 +41,12 @@ _estack = ORIGIN(DTCM) + LENGTH(DTCM); /* end of "DTCM" Ram type memory */
 _Min_Heap_Size = 0x8000; /* required amount of heap */
 _Min_Stack_Size = 0x400; /* required amount of stack */
 
-__FLASH_BEGIN  = 0x70000000;
-__FLASH_SIZE   = 0x08000000;
-__EXTRAM_BEGIN = 0x90000000;
-__EXTRAM_SIZE  = 0x02000000;
+__FLASH_BEGIN  = 0x90000000;
+__FLASH_SIZE   = 0x02000000;
+__EXTRAM_BEGIN = 0x70000000;
+__EXTRAM_SIZE  = 0x00800000;
 
-
+/* WE MUST ENABLE OPTION BYTE TO SHARE ECC WITH SRAM TO FIT THIS */
 __RAM_BEGIN    = 0x24000000;
 __RAM_SIZE     = 0x60000;
 __RAM_NONCACHEABLEBUFFER_SIZE = 0x4000;

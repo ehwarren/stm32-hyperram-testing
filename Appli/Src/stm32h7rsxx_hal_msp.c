@@ -71,12 +71,12 @@ void HAL_MspInit(void)
   /* PendSV_IRQn interrupt configuration */
   HAL_NVIC_SetPriority(PendSV_IRQn, 15, 0);
 
-  /* Enable USB Voltage detector */
-  if(HAL_PWREx_EnableUSBVoltageDetector() != HAL_OK)
-  {
-   /* Initialization error */
-   Error_Handler();
-  }
+//  /* Enable USB Voltage detector */
+//  if(HAL_PWREx_EnableUSBVoltageDetector() != HAL_OK)
+//  {
+//   /* Initialization error */
+//   Error_Handler();
+//  }
 
   /* USER CODE BEGIN MspInit 1 */
 
